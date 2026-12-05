@@ -94,9 +94,8 @@ const T=[(x,y)=>[n(88,30),n(160,30),n(60,24),255],
 T.forEach((f,i)=>{const im=g.createImageData(16,16);for(let y=0;y<16;y++)for(let x=0;x<16;x++){const c=f(x,y),o=(y*16+x)*4;im.data.set(c,o)}g.putImageData(im,i*16,0)})})();
 $('hot').style.setProperty('--a','url('+cv.toDataURL()+')');
 const tex=new THREE.CanvasTexture(cv);tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;tex.colorSpace=THREE.SRGBColorSpace;
-const mat=new THREE.MeshLambertMaterial({map:tex,vertexColors:true,alphaTest:.5});
-mat.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:tex,alphaTest:.5});
-const glassMat=new THREE.MeshLambertMaterial({map:tex,vertexColors:true,transparent:true,depthWrite:false,alphaTest:.02,side:THREE.DoubleSide});
+const mat=new THREE.MeshBasicMaterial({map:tex,vertexColors:true,alphaTest:.5});
+const glassMat=new THREE.MeshBasicMaterial({map:tex,vertexColors:true,transparent:true,depthWrite:false,alphaTest:.02,side:THREE.DoubleSide});
 
 /* ============ RENDERER / SCENE ============ */
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
