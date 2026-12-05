@@ -3,138 +3,142 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Minecraft 3D Multiplayer — Infinite Survival & PvP</title>
+  <title>Minecraft 3D Multiplayer — Enhanced Graphics & Infinite Survival</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-    body, html { width: 100%; height: 100%; overflow: hidden; background: #111; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #0f172a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     #game-canvas { display: block; width: 100%; height: 100%; }
 
     /* Crosshair */
     #crosshair {
-      position: fixed; top: 50%; left: 50%; width: 20px; height: 20px;
+      position: fixed; top: 50%; left: 50%; width: 22px; height: 22px;
       transform: translate(-50%, -50%); pointer-events: none; z-index: 10;
     }
     #crosshair::before, #crosshair::after {
-      content: ''; position: absolute; background: rgba(255, 255, 255, 0.85);
+      content: ''; position: absolute; background: rgba(255, 255, 255, 0.9);
       mix-blend-mode: difference;
     }
-    #crosshair::before { top: 9px; left: 0; width: 20px; height: 2px; }
-    #crosshair::after { top: 0; left: 9px; width: 2px; height: 20px; }
+    #crosshair::before { top: 10px; left: 0; width: 22px; height: 2px; }
+    #crosshair::after { top: 0; left: 10px; width: 2px; height: 22px; }
 
     /* HUD */
     #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
     
-    /* Top Info & Leaderboard */
     #top-left {
-      position: absolute; top: 12px; left: 12px; color: #fff;
-      background: rgba(0,0,0,0.45); padding: 8px 12px; border-radius: 6px;
-      font-size: 13px; line-height: 1.5; backdrop-filter: blur(4px);
+      position: absolute; top: 14px; left: 14px; color: #f8fafc;
+      background: rgba(15, 23, 42, 0.55); padding: 10px 14px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 13px; line-height: 1.5; backdrop-filter: blur(8px);
     }
     #player-list {
-      position: absolute; top: 12px; right: 12px; color: #fff;
-      background: rgba(0,0,0,0.45); padding: 10px 14px; border-radius: 6px;
-      font-size: 13px; min-width: 170px; backdrop-filter: blur(4px);
+      position: absolute; top: 14px; right: 14px; color: #f8fafc;
+      background: rgba(15, 23, 42, 0.55); padding: 12px 16px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 13px; min-width: 185px; backdrop-filter: blur(8px);
     }
-    #player-list h3 { font-size: 13px; margin-bottom: 6px; color: #4ade80; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 4px; }
-    .player-entry { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-    .player-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    #player-list h3 { font-size: 13px; margin-bottom: 8px; color: #4ade80; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 5px; }
+    .player-entry { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .player-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; box-shadow: 0 0 6px currentColor; }
 
     /* Chat */
     #chat-box {
-      position: absolute; bottom: 110px; left: 12px; width: 340px;
+      position: absolute; bottom: 115px; left: 14px; width: 350px;
       display: flex; flex-direction: column; gap: 4px; pointer-events: auto;
     }
     #chat-messages {
-      max-height: 140px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px;
-      font-size: 13px; color: #fff; text-shadow: 1px 1px 1px #000;
+      max-height: 145px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px;
+      font-size: 13px; color: #fff; text-shadow: 1px 1px 2px #000;
     }
-    .chat-msg { background: rgba(0,0,0,0.4); padding: 3px 8px; border-radius: 4px; }
+    .chat-msg { background: rgba(15, 23, 42, 0.45); padding: 4px 9px; border-radius: 5px; backdrop-filter: blur(4px); }
     #chat-input {
-      display: none; width: 100%; padding: 6px 10px; background: rgba(0,0,0,0.75);
-      border: 1px solid #555; color: #fff; border-radius: 4px; outline: none; font-size: 13px;
+      display: none; width: 100%; padding: 7px 11px; background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #64748b; color: #fff; border-radius: 5px; outline: none; font-size: 13px;
     }
 
     /* Bottom Survival Bars + Hotbar */
     #bottom-hud {
-      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
-      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
     }
     #status-bars {
       width: 100%; display: flex; justify-content: space-between; padding: 0 4px;
     }
-    .bar-group { display: flex; gap: 2px; font-size: 16px; filter: drop-shadow(1px 1px 1px #000); }
+    .bar-group { display: flex; gap: 2px; font-size: 16px; filter: drop-shadow(1px 1px 2px #000); }
     
     #hotbar {
-      display: flex; gap: 4px; background: rgba(20, 20, 20, 0.75);
-      padding: 5px; border-radius: 8px; border: 2px solid #444;
+      display: flex; gap: 5px; background: rgba(15, 23, 42, 0.75);
+      padding: 6px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(8px); box-shadow: 0 8px 25px rgba(0,0,0,0.5);
     }
     .slot {
-      width: 48px; height: 48px; background: rgba(255,255,255,0.08);
-      border: 2px solid #555; border-radius: 5px; position: relative;
+      width: 50px; height: 50px; background: rgba(255,255,255,0.07);
+      border: 2px solid rgba(255,255,255,0.2); border-radius: 6px; position: relative;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      color: #fff; font-size: 11px; text-align: center;
+      color: #fff; font-size: 11px; text-align: center; transition: transform 0.1s;
     }
-    .slot.active { border-color: #fff; background: rgba(255,255,255,0.22); transform: scale(1.05); }
-    .slot-key { position: absolute; top: 2px; left: 4px; font-size: 10px; color: #bbb; }
+    .slot.active { border-color: #fff; background: rgba(255,255,255,0.25); transform: scale(1.07); box-shadow: 0 0 10px rgba(255,255,255,0.3); }
+    .slot-key { position: absolute; top: 2px; left: 4px; font-size: 10px; color: #cbd5e1; }
     .slot-count { position: absolute; bottom: 2px; right: 4px; font-size: 11px; font-weight: bold; text-shadow: 1px 1px 1px #000; }
-    .slot-icon { width: 24px; height: 24px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.4); }
+    .slot-icon { width: 24px; height: 24px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.4); box-shadow: inset 0 0 4px rgba(255,255,255,0.25); }
 
-    /* Crafting & Inventory Modal (E) */
+    /* Crafting Modal (E) */
     #crafting-modal {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
       z-index: 20; align-items: center; justify-content: center; pointer-events: auto;
+      backdrop-filter: blur(4px);
     }
     #crafting-panel {
-      background: #222; border: 2px solid #555; border-radius: 10px;
-      padding: 20px; width: 420px; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      background: #1e293b; border: 2px solid #475569; border-radius: 12px;
+      padding: 22px; width: 440px; color: #fff; box-shadow: 0 15px 35px rgba(0,0,0,0.85);
     }
-    #crafting-panel h2 { margin-bottom: 12px; font-size: 18px; color: #4ade80; }
+    #crafting-panel h2 { margin-bottom: 14px; font-size: 18px; color: #4ade80; }
     .recipe {
       display: flex; justify-content: space-between; align-items: center;
-      background: #2f2f2f; padding: 10px; border-radius: 6px; margin-bottom: 8px;
+      background: #0f172a; padding: 10px 12px; border-radius: 7px; margin-bottom: 8px;
+      border: 1px solid #334155;
     }
     .recipe-info { font-size: 13px; }
-    .recipe-info span { display: block; font-size: 11px; color: #aaa; margin-top: 2px; }
+    .recipe-info span { display: block; font-size: 11px; color: #94a3b8; margin-top: 2px; }
     .craft-btn {
-      background: #22c55e; color: #000; border: none; padding: 6px 12px;
-      border-radius: 4px; font-weight: bold; cursor: pointer;
+      background: #22c55e; color: #000; border: none; padding: 7px 14px;
+      border-radius: 5px; font-weight: bold; cursor: pointer;
     }
-    .craft-btn:disabled { background: #555; color: #888; cursor: not-allowed; }
+    .craft-btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
 
-    /* Damage Flash Overlay */
+    /* Damage Flash */
     #damage-flash {
-      position: fixed; inset: 0; background: rgba(220, 38, 38, 0.35);
+      position: fixed; inset: 0; background: rgba(220, 38, 38, 0.38);
       pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 15;
     }
 
-    /* Login / Start Screen */
+    /* Login Screen */
     #login-screen {
-      position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a, #1e293b);
+      position: fixed; inset: 0; background: radial-gradient(circle at center, #1e293b, #090d16);
       display: flex; align-items: center; justify-content: center; z-index: 50;
     }
     #login-card {
-      background: rgba(30, 41, 59, 0.9); border: 1px solid #475569; padding: 30px;
-      border-radius: 12px; width: 340px; text-align: center; color: #fff;
-      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+      background: rgba(30, 41, 59, 0.85); border: 1px solid #475569; padding: 32px;
+      border-radius: 14px; width: 350px; text-align: center; color: #fff;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.65); backdrop-filter: blur(10px);
     }
-    #login-card h1 { font-size: 24px; margin-bottom: 6px; color: #4ade80; }
+    #login-card h1 { font-size: 26px; margin-bottom: 6px; color: #4ade80; letter-spacing: 1px; }
     #login-card p { font-size: 13px; color: #94a3b8; margin-bottom: 20px; }
     #nickname-input {
-      width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #475569;
-      background: #0f172a; color: #fff; font-size: 15px; margin-bottom: 12px; outline: none;
+      width: 100%; padding: 11px; border-radius: 7px; border: 1px solid #475569;
+      background: #0f172a; color: #fff; font-size: 15px; margin-bottom: 14px; outline: none;
     }
-    #color-picker-row { display: flex; justify-content: center; gap: 10px; margin-bottom: 18px; }
+    #color-picker-row { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
     .color-opt {
-      width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2px solid transparent;
+      width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.15s;
     }
-    .color-opt.selected { border-color: #fff; transform: scale(1.15); }
+    .color-opt.selected { border-color: #fff; transform: scale(1.18); }
     #play-btn {
       width: 100%; padding: 12px; background: #22c55e; color: #000; font-weight: bold;
-      border: none; border-radius: 6px; font-size: 16px; cursor: pointer;
+      border: none; border-radius: 7px; font-size: 16px; cursor: pointer; transition: background 0.15s;
     }
     #play-btn:hover { background: #16a34a; }
     #controls-help {
-      margin-top: 14px; font-size: 11px; color: #94a3b8; text-align: left; line-height: 1.5;
+      margin-top: 15px; font-size: 11px; color: #94a3b8; text-align: left; line-height: 1.55;
     }
   </style>
 </head>
@@ -144,7 +148,7 @@
   <div id="login-screen">
     <div id="login-card">
       <h1>MINECRAFT 3D</h1>
-      <p>Bezgalīga pasaule • Craftings • PvP Multiplayer</p>
+      <p>HD Grafika • Bezgalīga pasaule • Craftings • PvP</p>
       <input type="text" id="nickname-input" placeholder="Ievadi savu segvārdu..." maxlength="16" />
       <div id="color-picker-row">
         <div class="color-opt selected" data-color="#3b82f6" style="background:#3b82f6"></div>
@@ -172,7 +176,7 @@
   <div id="hud">
     <div id="top-left">
       <div id="coords">XYZ: 0 / 0 / 0</div>
-      <div id="chunk-info">Čunks: 0, 0</div>
+      <div id="chunk-info">Čunks: 0, 0 | Laiks: Diena</div>
       <div id="fps-counter">FPS: 60</div>
     </div>
 
@@ -226,7 +230,7 @@
     let gameStarted = false;
 
     // ==========================================
-    // 2. AUDIO SYNTHESIZER (No external files)
+    // 2. AUDIO SYNTHESIZER
     // ==========================================
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playSound(type) {
@@ -239,47 +243,87 @@
 
       if (type === 'break') {
         osc.type = 'square';
-        osc.frequency.setValueAtTime(160, now);
-        osc.frequency.exponentialRampToValueAtTime(55, now + 0.1);
-        gain.gain.setValueAtTime(0.15, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-        osc.start(now); osc.stop(now + 0.1);
+        osc.frequency.setValueAtTime(165, now);
+        osc.frequency.exponentialRampToValueAtTime(50, now + 0.11);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.11);
+        osc.start(now); osc.stop(now + 0.11);
       } else if (type === 'place') {
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(340, now + 0.08);
-        gain.gain.setValueAtTime(0.15, now);
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(360, now + 0.08);
+        gain.gain.setValueAtTime(0.14, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
         osc.start(now); osc.stop(now + 0.08);
       } else if (type === 'hit') {
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(120, now);
+        osc.frequency.setValueAtTime(130, now);
         osc.frequency.exponentialRampToValueAtTime(40, now + 0.18);
-        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.setValueAtTime(0.24, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
         osc.start(now); osc.stop(now + 0.18);
       }
     }
 
     // ==========================================
-    // 3. PROCEDURAL TEXTURES & ITEMS
+    // 3. HIGH-DETAIL PROCEDURAL PIXEL TEXTURES
     // ==========================================
-    function createBlockTexture(topColor, sideColor, speckColor) {
+    function createDetailedTexture(type) {
       const canvas = document.createElement('canvas');
       canvas.width = 64; canvas.height = 64;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = sideColor;
-      ctx.fillRect(0, 0, 64, 64);
+      const px = 4; // 16x16 pixel grid
 
-      for (let i = 0; i < 160; i++) {
-        ctx.fillStyle = speckColor;
-        ctx.fillRect(Math.floor(Math.random() * 16) * 4, Math.floor(Math.random() * 16) * 4, 4, 4);
+      const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          let color = '#888';
+          if (type === 'grass_top') {
+            const g = rand(155, 205);
+            color = `rgb(${rand(55, 85)}, ${g}, ${rand(45, 70)})`;
+          } else if (type === 'grass_side') {
+            if (y < 3 || (y === 3 && Math.random() > 0.45)) {
+              const g = rand(155, 200);
+              color = `rgb(${rand(55, 85)}, ${g}, ${rand(45, 70)})`;
+            } else {
+              const r = rand(105, 138);
+              color = `rgb(${r}, ${Math.floor(r * 0.62)}, ${Math.floor(r * 0.35)})`;
+            }
+          } else if (type === 'dirt') {
+            const r = rand(105, 140);
+            color = `rgb(${r}, ${Math.floor(r * 0.62)}, ${Math.floor(r * 0.35)})`;
+          } else if (type === 'stone') {
+            const v = rand(105, 148);
+            color = `rgb(${v}, ${v}, ${v + 4})`;
+          } else if (type === 'wood') {
+            const stripe = (x % 3 === 0) ? -18 : 0;
+            const r = rand(95, 120) + stripe;
+            color = `rgb(${r}, ${Math.floor(r * 0.6)}, ${Math.floor(r * 0.28)})`;
+          } else if (type === 'planks') {
+            const plankRow = (y % 4 === 0) ? -25 : 0;
+            const r = rand(165, 195) + plankRow;
+            color = `rgb(${r}, ${Math.floor(r * 0.68)}, ${Math.floor(r * 0.32)})`;
+          } else if (type === 'leaves') {
+            const g = rand(115, 165);
+            color = `rgb(${rand(25, 50)}, ${g}, ${rand(30, 55)})`;
+          } else if (type === 'sand') {
+            const v = rand(215, 240);
+            color = `rgb(${v}, ${v - 14}, ${v - 65})`;
+          } else if (type === 'glass') {
+            if (x === 0 || x === 15 || y === 0 || y === 15 || (x + y === 6) || (x + y === 7)) {
+              color = 'rgba(224, 242, 254, 0.9)';
+            } else {
+              color = 'rgba(186, 230, 253, 0.25)';
+            }
+          }
+          ctx.fillStyle = color;
+          ctx.fillRect(x * px, y * px, px, px);
+        }
       }
-      if (topColor) {
-        ctx.fillStyle = topColor;
-        ctx.fillRect(0, 0, 64, 14);
-      }
-      ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+
+      // Subtle bevel border for crisp voxel depth
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.14)';
       ctx.lineWidth = 2;
       ctx.strokeRect(0, 0, 64, 64);
 
@@ -289,28 +333,47 @@
       return tex;
     }
 
+    const texGrassTop  = createDetailedTexture('grass_top');
+    const texGrassSide = createDetailedTexture('grass_side');
+    const texDirt      = createDetailedTexture('dirt');
+    const texStone     = createDetailedTexture('stone');
+    const texWood      = createDetailedTexture('wood');
+    const texPlanks    = createDetailedTexture('planks');
+    const texLeaves    = createDetailedTexture('leaves');
+    const texSand      = createDetailedTexture('sand');
+    const texGlass     = createDetailedTexture('glass');
+
     const ITEMS = {
-      grass:  { name: 'Zāle',    isBlock: true, color: '#4ade80', tex: createBlockTexture('#4ade80', '#78350f', '#5c280b') },
-      dirt:   { name: 'Zeme',    isBlock: true, color: '#78350f', tex: createBlockTexture(null, '#78350f', '#5c280b') },
-      stone:  { name: 'Akmens',  isBlock: true, color: '#94a3b8', tex: createBlockTexture(null, '#64748b', '#475569') },
-      wood:   { name: 'Koks',    isBlock: true, color: '#92400e', tex: createBlockTexture(null, '#78350f', '#451a03') },
-      planks: { name: 'Dēļi',    isBlock: true, color: '#d97706', tex: createBlockTexture(null, '#b45309', '#92400e') },
-      leaves: { name: 'Lapas',   isBlock: true, color: '#16a34a', tex: createBlockTexture(null, '#15803d', '#14532d') },
-      glass:  { name: 'Stikls',  isBlock: true, color: '#bae6fd', transparent: true, tex: createBlockTexture('#e0f2fe', 'rgba(186,230,253,0.45)', '#ffffff') },
-      sword:  { name: 'Zobens',  isBlock: false, damage: 5, color: '#38bdf8' },
-      pickaxe:{ name: 'Cērte',   isBlock: false, mineFast: true, color: '#facc15' }
+      grass:   { name: 'Zāle',    isBlock: true, color: '#4ade80' },
+      dirt:    { name: 'Zeme',    isBlock: true, color: '#854d0e' },
+      stone:   { name: 'Akmens',  isBlock: true, color: '#94a3b8' },
+      sand:    { name: 'Smiltis', isBlock: true, color: '#fde047' },
+      wood:    { name: 'Koks',    isBlock: true, color: '#78350f' },
+      planks:  { name: 'Dēļi',    isBlock: true, color: '#d97706' },
+      leaves:  { name: 'Lapas',   isBlock: true, color: '#16a34a' },
+      glass:   { name: 'Stikls',  isBlock: true, color: '#bae6fd' },
+      sword:   { name: 'Zobens',  isBlock: false, damage: 5, color: '#38bdf8' },
+      pickaxe: { name: 'Cērte',   isBlock: false, mineFast: true, color: '#facc15' }
     };
 
-    const materials = {};
-    for (const [key, item] of Object.entries(ITEMS)) {
-      if (item.isBlock) {
-        materials[key] = new THREE.MeshLambertMaterial({
-          map: item.tex,
-          transparent: !!item.transparent,
-          opacity: item.transparent ? 0.7 : 1.0
-        });
-      }
-    }
+    // Multi-material grass block (green top, grass-dirt sides, dirt bottom)
+    const materials = {
+      grass: [
+        new THREE.MeshStandardMaterial({ map: texGrassSide, roughness: 0.85 }),
+        new THREE.MeshStandardMaterial({ map: texGrassSide, roughness: 0.85 }),
+        new THREE.MeshStandardMaterial({ map: texGrassTop,  roughness: 0.8 }),
+        new THREE.MeshStandardMaterial({ map: texDirt,      roughness: 0.9 }),
+        new THREE.MeshStandardMaterial({ map: texGrassSide, roughness: 0.85 }),
+        new THREE.MeshStandardMaterial({ map: texGrassSide, roughness: 0.85 })
+      ],
+      dirt:   new THREE.MeshStandardMaterial({ map: texDirt,   roughness: 0.9 }),
+      stone:  new THREE.MeshStandardMaterial({ map: texStone,  roughness: 0.75 }),
+      sand:   new THREE.MeshStandardMaterial({ map: texSand,   roughness: 0.85 }),
+      wood:   new THREE.MeshStandardMaterial({ map: texWood,   roughness: 0.8 }),
+      planks: new THREE.MeshStandardMaterial({ map: texPlanks, roughness: 0.75 }),
+      leaves: new THREE.MeshStandardMaterial({ map: texLeaves, roughness: 0.85 }),
+      glass:  new THREE.MeshStandardMaterial({ map: texGlass,  transparent: true, opacity: 0.75, roughness: 0.15 })
+    };
 
     // ==========================================
     // 4. INVENTORY & CRAFTING SYSTEM
@@ -322,8 +385,8 @@
       { id: 'stone', count: 32 },
       { id: 'wood', count: 16 },
       { id: 'planks', count: 16 },
+      { id: 'sand', count: 16 },
       { id: 'glass', count: 16 },
-      null,
       null
     ];
     let selectedSlot = 0;
@@ -332,7 +395,7 @@
       { out: 'planks', outCount: 4, req: { wood: 1 }, label: '4x Koka dēļi (Nepieciešams: 1 Koks)' },
       { out: 'sword', outCount: 1, req: { planks: 2 }, label: '1x Koka zobens [PvP +5 dmg] (Nepieciešams: 2 Dēļi)' },
       { out: 'pickaxe', outCount: 1, req: { planks: 3 }, label: '1x Cērte (Nepieciešams: 3 Dēļi)' },
-      { out: 'glass', outCount: 4, req: { dirt: 2 }, label: '4x Stikls (Nepieciešams: 2 Zeme)' }
+      { out: 'glass', outCount: 4, req: { sand: 2 }, label: '4x Stikls (Nepieciešams: 2 Smiltis)' }
     ];
 
     function getItemCount(id) {
@@ -344,6 +407,7 @@
         if (hotbar[i] && hotbar[i].id === id) {
           hotbar[i].count += count;
           renderHotbar();
+          updateHandItem();
           return true;
         }
       }
@@ -351,6 +415,7 @@
         if (!hotbar[i]) {
           hotbar[i] = { id, count };
           renderHotbar();
+          updateHandItem();
           return true;
         }
       }
@@ -363,6 +428,7 @@
           hotbar[i].count -= count;
           if (hotbar[i].count <= 0) hotbar[i] = null;
           renderHotbar();
+          updateHandItem();
           return true;
         }
       }
@@ -439,52 +505,124 @@
         health = 20;
         hunger = 20;
         updateStatusBars();
-        playerPos.set(0, 22, 0);
+        playerPos.set(0.5, 22, 0.5);
         velocity.set(0, 0, 0);
       }
     }
 
     // ==========================================
-    // 6. THREE.JS SCENE & INFINITE CHUNK WORLD
+    // 6. THREE.JS SCENE, LIGHTING, SHADOWS & DAY/NIGHT
     // ==========================================
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x7dd3fc);
-    scene.fog = new THREE.Fog(0x7dd3fc, 28, 62);
+    const skyColorDay = new THREE.Color(0x7dd3fc);
+    const skyColorNight = new THREE.Color(0x090d16);
+    scene.background = skyColorDay.clone();
+    scene.fog = new THREE.FogExp2(0x7dd3fc, 0.017);
 
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
-    // IMPORTANT: YXZ order fixes left/right & up/down mouse look completely!
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 120);
     camera.rotation.order = 'YXZ';
+    scene.add(camera);
 
-    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('game-canvas'), antialias: false });
+    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('game-canvas'), antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
-    scene.add(ambientLight);
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
-    dirLight.position.set(40, 80, 30);
-    scene.add(dirLight);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.65);
+    scene.add(hemiLight);
 
-    // Block highlight wireframe
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
+    sunLight.shadow.camera.near = 1;
+    sunLight.shadow.camera.far = 110;
+    const d = 32;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    scene.add(sunLight);
+    scene.add(sunLight.target);
+
+    // Visual Sun & Moon Spheres
+    const sunMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(6, 6, 6),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a })
+    );
+    scene.add(sunMesh);
+
+    // First-person 3D Hand / Held Item
+    const handGroup = new THREE.Group();
+    handGroup.position.set(0.38, -0.32, -0.55);
+    camera.add(handGroup);
+    let handSwing = 0;
+
+    function updateHandItem() {
+      while (handGroup.children.length > 0) handGroup.remove(handGroup.children[0]);
+      const slot = hotbar[selectedSlot];
+      if (!slot) {
+        // Empty arm
+        const arm = new THREE.Mesh(
+          new THREE.BoxGeometry(0.14, 0.14, 0.45),
+          new THREE.MeshStandardMaterial({ color: 0xfdba74 })
+        );
+        arm.rotation.set(0.2, -0.2, 0);
+        handGroup.add(arm);
+      } else if (ITEMS[slot.id].isBlock) {
+        const blockMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.24, 0.24, 0.24),
+          materials[slot.id]
+        );
+        blockMesh.rotation.set(0.2, 0.6, 0);
+        handGroup.add(blockMesh);
+      } else {
+        const toolMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.06, 0.38, 0.06),
+          new THREE.MeshStandardMaterial({ color: ITEMS[slot.id].color })
+        );
+        toolMesh.rotation.set(-0.35, 0.2, 0.2);
+        handGroup.add(toolMesh);
+      }
+    }
+
+    // Block Selection Wireframe
     const highlightBox = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(1.01, 1.01, 1.01)),
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(1.012, 1.012, 1.012)),
       new THREE.LineBasicMaterial({ color: 0x000000 })
     );
     highlightBox.visible = false;
     scene.add(highlightBox);
 
-    // Infinite Chunk World Storage
-    const CHUNK_SIZE = 12;
-    const RENDER_DISTANCE = 3; // chunks radius around player
-    const loadedChunks = new Map(); // "cx,cz" -> Group
-    const worldBlocks = new Map();  // "x,y,z" -> { type, mesh }
-    const modifiedBlocks = {};      // Firebase synced overrides: "x,y,z" -> type | "air"
+    // Breaking Particles
+    const particles = [];
+    function spawnBreakParticles(x, y, z, colorHex) {
+      const geo = new THREE.BoxGeometry(0.14, 0.14, 0.14);
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+      for (let i = 0; i < 10; i++) {
+        const p = new THREE.Mesh(geo, mat);
+        p.position.set(x + 0.5 + (Math.random() - 0.5) * 0.6, y + 0.5 + (Math.random() - 0.5) * 0.6, z + 0.5 + (Math.random() - 0.5) * 0.6);
+        p.userData.vel = new THREE.Vector3((Math.random() - 0.5) * 4, Math.random() * 4 + 1, (Math.random() - 0.5) * 4);
+        p.userData.life = 0.45;
+        scene.add(p);
+        particles.push(p);
+      }
+    }
 
+    // ==========================================
+    // 7. INFINITE CHUNK WORLD GENERATION
+    // ==========================================
+    const CHUNK_SIZE = 12;
+    const RENDER_DISTANCE = 3;
+    const loadedChunks = new Map();
+    const worldBlocks = new Map();
+    const modifiedBlocks = {};
     const boxGeo = new THREE.BoxGeometry(1, 1, 1);
 
     function pseudoNoise(x, z) {
-      const n1 = Math.sin(x * 0.08) * Math.cos(z * 0.08) * 5;
-      const n2 = Math.sin(x * 0.18 + z * 0.15) * 2.5;
+      const n1 = Math.sin(x * 0.07) * Math.cos(z * 0.07) * 5;
+      const n2 = Math.sin(x * 0.16 + z * 0.14) * 2.5;
       return Math.floor(n1 + n2 + 8);
     }
 
@@ -493,6 +631,8 @@
       if (worldBlocks.has(key)) return;
       const mesh = new THREE.Mesh(boxGeo, materials[type]);
       mesh.position.set(x + 0.5, y + 0.5, z + 0.5);
+      mesh.castShadow = (type !== 'glass');
+      mesh.receiveShadow = true;
       mesh.userData = { bx: x, by: y, bz: z, type };
       parentGroup.add(mesh);
       worldBlocks.set(key, { type, mesh });
@@ -524,7 +664,6 @@
           const z = startZ + dz;
           const height = pseudoNoise(x, z);
 
-          // Generate surface + 3 layers below (fast & smooth 60 FPS)
           for (let y = height - 3; y <= height; y++) {
             const key = `${x},${y},${z}`;
             if (modifiedBlocks[key] !== undefined) {
@@ -534,14 +673,17 @@
               continue;
             }
             let type = 'stone';
-            if (y === height) type = 'grass';
-            else if (y >= height - 2) type = 'dirt';
+            if (y === height) {
+              type = height <= 4 ? 'sand' : 'grass';
+            } else if (y >= height - 2) {
+              type = height <= 4 ? 'sand' : 'dirt';
+            }
             createBlockMesh(x, y, z, type, group);
           }
 
-          // Deterministic tree spawning
+          // Trees on grass
           const treeHash = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
-          if (treeHash < 0.015 && dx > 1 && dx < CHUNK_SIZE - 2 && dz > 1 && dz < CHUNK_SIZE - 2) {
+          if (height > 4 && treeHash < 0.015 && dx > 1 && dx < CHUNK_SIZE - 2 && dz > 1 && dz < CHUNK_SIZE - 2) {
             for (let ty = 1; ty <= 4; ty++) {
               const tKey = `${x},${height + ty},${z}`;
               if (modifiedBlocks[tKey] === undefined) {
@@ -563,7 +705,6 @@
         }
       }
 
-      // Apply any custom placed blocks inside this chunk
       for (const [key, type] of Object.entries(modifiedBlocks)) {
         if (type === 'air') continue;
         const [bx, by, bz] = key.split(',').map(Number);
@@ -587,10 +728,10 @@
       }
     }
 
-    function updateChunksAroundPlayer() {
+    let dayTime = 0.25;
+    function updateChunksAndSky(dt) {
       const pcx = Math.floor(playerPos.x / CHUNK_SIZE);
       const pcz = Math.floor(playerPos.z / CHUNK_SIZE);
-      document.getElementById('chunk-info').innerText = `Čunks: ${pcx}, ${pcz}`;
 
       for (let dx = -RENDER_DISTANCE; dx <= RENDER_DISTANCE; dx++) {
         for (let dz = -RENDER_DISTANCE; dz <= RENDER_DISTANCE; dz++) {
@@ -598,10 +739,33 @@
         }
       }
       unloadFarChunks(pcx, pcz);
+
+      // Smooth Day/Night Cycle
+      dayTime = (dayTime + dt * 0.008) % 1;
+      const angle = dayTime * Math.PI * 2;
+      const sunY = Math.sin(angle);
+      const sunX = Math.cos(angle);
+
+      sunLight.position.set(playerPos.x + sunX * 45, playerPos.y + sunY * 45, playerPos.z + 20);
+      sunLight.target.position.copy(playerPos);
+      sunLight.target.updateMatrixWorld();
+
+      sunMesh.position.set(playerPos.x + sunX * 75, playerPos.y + sunY * 75, playerPos.z + 25);
+
+      const daylight = Math.max(0.15, Math.min(1, (sunY + 0.3) * 1.2));
+      sunLight.intensity = daylight * 0.95;
+      hemiLight.intensity = 0.25 + daylight * 0.45;
+
+      const currentSky = skyColorNight.clone().lerp(skyColorDay, Math.max(0, sunY));
+      scene.background.copy(currentSky);
+      scene.fog.color.copy(currentSky);
+
+      const timeLabel = sunY > 0 ? 'Diena' : 'Nakts';
+      document.getElementById('chunk-info').innerText = `Čunks: ${pcx}, ${pcz} | ${timeLabel}`;
     }
 
     // ==========================================
-    // 7. PLAYER PHYSICS & FIXED W/A/S/D MOVEMENT
+    // 8. PLAYER PHYSICS & FIXED W/A/S/D MOVEMENT
     // ==========================================
     const playerPos = new THREE.Vector3(0.5, 18, 0.5);
     const velocity = new THREE.Vector3(0, 0, 0);
@@ -618,13 +782,6 @@
     let isPointerLocked = false;
     let isCraftingOpen = false;
     let isChatOpen = false;
-
-    function isSolidAt(x, y, z) {
-      const bx = Math.floor(x);
-      const by = Math.floor(y);
-      const bz = Math.floor(z);
-      return worldBlocks.has(`${bx},${by},${bz}`);
-    }
 
     function checkCollision(pos) {
       const hw = PLAYER_WIDTH / 2;
@@ -643,9 +800,14 @@
     }
 
     function updatePhysics(dt) {
-      const speed = keys['ShiftLeft'] ? 8.2 : 5.2;
+      const sprinting = keys['ShiftLeft'] && !isChatOpen && !isCraftingOpen;
+      const speed = sprinting ? 8.2 : 5.2;
 
-      // Exact forward and right vectors derived from camera yaw
+      // Dynamic sprint FOV
+      const targetFov = sprinting ? 84 : 75;
+      camera.fov += (targetFov - camera.fov) * 0.15;
+      camera.updateProjectionMatrix();
+
       const forwardX = -Math.sin(yaw);
       const forwardZ = -Math.cos(yaw);
       const rightX = Math.cos(yaw);
@@ -667,30 +829,22 @@
         moveZ = (moveZ / len) * speed;
       }
 
-      // Apply X movement & collide
       playerPos.x += moveX * dt;
-      if (checkCollision(playerPos)) {
-        playerPos.x -= moveX * dt;
-      }
+      if (checkCollision(playerPos)) playerPos.x -= moveX * dt;
 
-      // Apply Z movement & collide
       playerPos.z += moveZ * dt;
-      if (checkCollision(playerPos)) {
-        playerPos.z -= moveZ * dt;
-      }
+      if (checkCollision(playerPos)) playerPos.z -= moveZ * dt;
 
-      // Jump & Gravity
       if (!isChatOpen && !isCraftingOpen && keys['Space'] && onGround) {
         velocity.y = 8.4;
         onGround = false;
       }
 
-      velocity.y -= 22.0 * dt; // Gravity
+      velocity.y -= 22.0 * dt;
       playerPos.y += velocity.y * dt;
 
       if (checkCollision(playerPos)) {
         if (velocity.y < 0) {
-          // Landed on ground
           if (fallStartY !== null) {
             const fallDist = fallStartY - playerPos.y;
             if (fallDist > 4.5) {
@@ -703,48 +857,52 @@
         playerPos.y -= velocity.y * dt;
         velocity.y = 0;
       } else {
-        if (onGround && velocity.y < 0) {
-          fallStartY = playerPos.y;
-        }
+        if (onGround && velocity.y < 0) fallStartY = playerPos.y;
         onGround = false;
       }
 
-      // Safety void respawn
-      if (playerPos.y < -25) {
-        takeDamage(20, "Bezdibenis");
-      }
+      if (playerPos.y < -25) takeDamage(20, "Bezdibenis");
 
       camera.position.set(playerPos.x, playerPos.y + EYE_HEIGHT, playerPos.z);
       camera.rotation.y = yaw;
       camera.rotation.x = pitch;
+
+      // Animate 3D hand swing
+      if (handSwing > 0) {
+        handSwing = Math.max(0, handSwing - dt * 5);
+        handGroup.rotation.x = -Math.sin(handSwing * Math.PI) * 0.9;
+      } else {
+        handGroup.rotation.x = 0;
+      }
 
       document.getElementById('coords').innerText =
         `XYZ: ${playerPos.x.toFixed(1)} / ${playerPos.y.toFixed(1)} / ${playerPos.z.toFixed(1)}`;
     }
 
     // ==========================================
-    // 8. MULTIPLAYER SYNC (FIREBASE RTDB)
+    // 9. MULTIPLAYER SYNC (FIREBASE RTDB)
     // ==========================================
-    const remotePlayers = {}; // id -> { mesh, targetPos, targetYaw, data }
+    const remotePlayers = {};
 
     function createRemoteAvatar(id, data) {
       const group = new THREE.Group();
-      const bodyMat = new THREE.MeshLambertMaterial({ color: data.color || '#3b82f6' });
-      const headMat = new THREE.MeshLambertMaterial({ color: '#fde047' });
+      const bodyMat = new THREE.MeshStandardMaterial({ color: data.color || '#3b82f6' });
+      const headMat = new THREE.MeshStandardMaterial({ color: '#fde047' });
 
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.0, 0.35), bodyMat);
       body.position.y = 0.85;
+      body.castShadow = true;
       group.add(body);
 
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), headMat);
       head.position.y = 1.58;
+      head.castShadow = true;
       group.add(head);
 
-      // Floating Nickname Sprite
       const canvas = document.createElement('canvas');
       canvas.width = 256; canvas.height = 64;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.fillStyle = 'rgba(15,23,42,0.65)';
       ctx.fillRect(16, 12, 224, 40);
       ctx.font = 'bold 26px sans-serif';
       ctx.fillStyle = '#ffffff';
@@ -757,7 +915,6 @@
       sprite.scale.set(1.8, 0.45, 1);
       group.add(sprite);
 
-      // Tag for PvP raycasting
       group.traverse(child => { child.userData.pvpPlayerId = id; });
 
       scene.add(group);
@@ -774,8 +931,7 @@
       const myRef = db.ref(`players/${playerId}`);
       myRef.onDisconnect().remove();
 
-      // Sync world blocks
-      db.ref('world/blocks').on('child_added', snap => {
+      const applyWorldBlock = snap => {
         const key = snap.key.replace(/_/g, ',');
         const val = snap.val();
         modifiedBlocks[key] = val;
@@ -787,23 +943,11 @@
           const group = loadedChunks.get(`${cx},${cz}`);
           if (group) createBlockMesh(x, y, z, val, group);
         }
-      });
+      };
 
-      db.ref('world/blocks').on('child_changed', snap => {
-        const key = snap.key.replace(/_/g, ',');
-        const val = snap.val();
-        modifiedBlocks[key] = val;
-        const [x, y, z] = key.split(',').map(Number);
-        removeBlockAt(x, y, z);
-        if (val !== 'air') {
-          const cx = Math.floor(x / CHUNK_SIZE);
-          const cz = Math.floor(z / CHUNK_SIZE);
-          const group = loadedChunks.get(`${cx},${cz}`);
-          if (group) createBlockMesh(x, y, z, val, group);
-        }
-      });
+      db.ref('world/blocks').on('child_added', applyWorldBlock);
+      db.ref('world/blocks').on('child_changed', applyWorldBlock);
 
-      // Listen for other players
       db.ref('players').on('value', snap => {
         const all = snap.val() || {};
         const listEl = document.getElementById('players-container');
@@ -814,7 +958,7 @@
           count++;
           const row = document.createElement('div');
           row.className = 'player-entry';
-          row.innerHTML = `<span class="player-dot" style="background:${p.color || '#fff'}"></span><span>${p.nickname}</span>`;
+          row.innerHTML = `<span class="player-dot" style="background:${p.color || '#fff'};color:${p.color || '#fff'}"></span><span>${p.nickname}</span>`;
           listEl.appendChild(row);
 
           if (id === playerId) continue;
@@ -828,7 +972,6 @@
         }
         document.getElementById('online-count').innerText = count;
 
-        // Remove disconnected avatars
         for (const id of Object.keys(remotePlayers)) {
           if (!all[id]) {
             scene.remove(remotePlayers[id].mesh);
@@ -837,22 +980,17 @@
         }
       });
 
-      // Listen for incoming PvP hits
       db.ref(`pvpHits/${playerId}`).on('child_added', snap => {
         const hit = snap.val();
         snap.ref.remove();
-        if (hit && hit.damage) {
-          takeDamage(hit.damage, hit.from || "Spēlētājs");
-        }
+        if (hit && hit.damage) takeDamage(hit.damage, hit.from || "Spēlētājs");
       });
 
-      // Listen for chat messages
       db.ref('chat').limitToLast(15).on('child_added', snap => {
         const msg = snap.val();
         if (msg) addChatMessage(`<b>${msg.name}:</b> ${msg.text}`);
       });
 
-      // Broadcast own position at 15 Hz
       setInterval(() => {
         if (!gameStarted) return;
         myRef.set({
@@ -876,15 +1014,15 @@
     }
 
     // ==========================================
-    // 9. RAYCASTING (MINE, BUILD & PVP)
+    // 10. RAYCASTING (MINE, BUILD & PVP)
     // ==========================================
     const raycaster = new THREE.Raycaster();
     raycaster.far = 6.0;
 
     function performPrimaryAction() {
+      handSwing = 1.0;
       raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
 
-      // 1. Check PvP hit on remote players first
       const playerMeshes = Object.values(remotePlayers).map(p => p.mesh);
       const playerHits = raycaster.intersectObjects(playerMeshes, true);
       if (playerHits.length > 0 && playerHits[0].distance <= 4.2) {
@@ -895,7 +1033,6 @@
           db.ref(`pvpHits/${targetId}`).push({ from: myNickname, damage: dmg });
           playSound('hit');
 
-          // Flash target red locally
           const rp = remotePlayers[targetId];
           const origColor = rp.data.color || '#3b82f6';
           rp.bodyMesh.material.color.set('#ef4444');
@@ -904,7 +1041,6 @@
         }
       }
 
-      // 2. Otherwise mine targeted block
       const blockMeshes = Array.from(worldBlocks.values()).map(v => v.mesh);
       const hits = raycaster.intersectObjects(blockMeshes, false);
       if (hits.length > 0) {
@@ -912,6 +1048,7 @@
         const dbKey = `${bx}_${by}_${bz}`;
         db.ref(`world/blocks/${dbKey}`).set('air');
         addItem(type, 1);
+        spawnBreakParticles(bx, by, bz, ITEMS[type]?.color || '#ffffff');
         playSound('break');
       }
     }
@@ -929,15 +1066,14 @@
         const ny = hit.object.userData.by + Math.round(hit.face.normal.y);
         const nz = hit.object.userData.bz + Math.round(hit.face.normal.z);
 
-        // Prevent placing block inside player's own body
-        const testPos = playerPos.clone();
         const key = `${nx},${ny},${nz}`;
         if (!worldBlocks.has(key)) {
           worldBlocks.set(key, true);
-          const overlapsPlayer = checkCollision(testPos);
+          const overlapsPlayer = checkCollision(playerPos);
           worldBlocks.delete(key);
           if (overlapsPlayer) return;
 
+          handSwing = 1.0;
           const dbKey = `${nx}_${ny}_${nz}`;
           db.ref(`world/blocks/${dbKey}`).set(activeSlot.id);
           removeItem(activeSlot.id, 1);
@@ -947,7 +1083,7 @@
     }
 
     // ==========================================
-    // 10. CONTROLS & EVENTS
+    // 11. CONTROLS & EVENTS
     // ==========================================
     const canvas = document.getElementById('game-canvas');
 
@@ -981,23 +1117,22 @@
       if (!gameStarted || isCraftingOpen || isChatOpen) return;
       selectedSlot = (selectedSlot + (e.deltaY > 0 ? 1 : -1) + 9) % 9;
       renderHotbar();
+      updateHandItem();
     });
 
     document.addEventListener('keydown', e => {
       keys[e.code] = true;
-
       if (!gameStarted) return;
 
-      // Hotbar 1-9
       if (e.code.startsWith('Digit') && !isChatOpen) {
         const num = parseInt(e.code.replace('Digit', ''), 10);
         if (num >= 1 && num <= 9) {
           selectedSlot = num - 1;
           renderHotbar();
+          updateHandItem();
         }
       }
 
-      // Toggle Crafting (E)
       if (e.code === 'KeyE' && !isChatOpen) {
         isCraftingOpen = !isCraftingOpen;
         const modal = document.getElementById('crafting-modal');
@@ -1010,7 +1145,6 @@
         }
       }
 
-      // Open Chat (T)
       if (e.code === 'KeyT' && !isChatOpen && !isCraftingOpen) {
         e.preventDefault();
         isChatOpen = true;
@@ -1025,13 +1159,10 @@
       keys[e.code] = false;
     });
 
-    // Chat input submit
     document.getElementById('chat-input').addEventListener('keydown', e => {
       if (e.code === 'Enter') {
         const text = e.target.value.trim();
-        if (text) {
-          db.ref('chat').push({ name: myNickname, text });
-        }
+        if (text) db.ref('chat').push({ name: myNickname, text });
         e.target.value = '';
         e.target.style.display = 'none';
         isChatOpen = false;
@@ -1044,7 +1175,6 @@
       }
     });
 
-    // Color picker & Login button
     document.querySelectorAll('.color-opt').forEach(opt => {
       opt.addEventListener('click', () => {
         document.querySelectorAll('.color-opt').forEach(o => o.classList.remove('selected'));
@@ -1059,8 +1189,9 @@
       document.getElementById('login-screen').style.display = 'none';
       gameStarted = true;
       renderHotbar();
+      updateHandItem();
       updateStatusBars();
-      updateChunksAroundPlayer();
+      updateChunksAndSky(0.016);
       initMultiplayer();
       canvas.requestPointerLock();
     });
@@ -1072,7 +1203,7 @@
     });
 
     // ==========================================
-    // 11. MAIN 60 FPS GAME LOOP
+    // 12. MAIN 60 FPS GAME LOOP
     // ==========================================
     let lastTime = performance.now();
     let frameCount = 0;
@@ -1093,7 +1224,7 @@
 
       if (gameStarted) {
         updatePhysics(dt);
-        updateChunksAroundPlayer();
+        updateChunksAndSky(dt);
 
         // Update block selection outline
         raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
@@ -1105,6 +1236,18 @@
           highlightBox.visible = true;
         } else {
           highlightBox.visible = false;
+        }
+
+        // Update break particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.userData.vel.y -= 15 * dt;
+          p.position.addScaledVector(p.userData.vel, dt);
+          p.userData.life -= dt;
+          if (p.userData.life <= 0) {
+            scene.remove(p);
+            particles.splice(i, 1);
+          }
         }
 
         // Smooth interpolation for remote players
