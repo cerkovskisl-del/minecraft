@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Minecraft 3D Multiplayer — Enhanced Graphics & Infinite Survival</title>
+  <title>Minecraft 3D Multiplayer — Ultimate HD Graphics & Infinite Survival</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-    body, html { width: 100%; height: 100%; overflow: hidden; background: #0f172a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #0b1329; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     #game-canvas { display: block; width: 100%; height: 100%; }
 
     /* Crosshair */
@@ -15,7 +15,7 @@
       transform: translate(-50%, -50%); pointer-events: none; z-index: 10;
     }
     #crosshair::before, #crosshair::after {
-      content: ''; position: absolute; background: rgba(255, 255, 255, 0.9);
+      content: ''; position: absolute; background: rgba(255, 255, 255, 0.95);
       mix-blend-mode: difference;
     }
     #crosshair::before { top: 10px; left: 0; width: 22px; height: 2px; }
@@ -26,17 +26,17 @@
     
     #top-left {
       position: absolute; top: 14px; left: 14px; color: #f8fafc;
-      background: rgba(15, 23, 42, 0.55); padding: 10px 14px; border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(15, 23, 42, 0.65); padding: 10px 14px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.15);
       font-size: 13px; line-height: 1.5; backdrop-filter: blur(8px);
     }
     #player-list {
       position: absolute; top: 14px; right: 14px; color: #f8fafc;
-      background: rgba(15, 23, 42, 0.55); padding: 12px 16px; border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(15, 23, 42, 0.65); padding: 12px 16px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.15);
       font-size: 13px; min-width: 185px; backdrop-filter: blur(8px);
     }
-    #player-list h3 { font-size: 13px; margin-bottom: 8px; color: #4ade80; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 5px; }
+    #player-list h3 { font-size: 13px; margin-bottom: 8px; color: #4ade80; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 5px; }
     .player-entry { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
     .player-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; box-shadow: 0 0 6px currentColor; }
 
@@ -49,9 +49,9 @@
       max-height: 145px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px;
       font-size: 13px; color: #fff; text-shadow: 1px 1px 2px #000;
     }
-    .chat-msg { background: rgba(15, 23, 42, 0.45); padding: 4px 9px; border-radius: 5px; backdrop-filter: blur(4px); }
+    .chat-msg { background: rgba(15, 23, 42, 0.55); padding: 4px 9px; border-radius: 5px; backdrop-filter: blur(4px); }
     #chat-input {
-      display: none; width: 100%; padding: 7px 11px; background: rgba(15, 23, 42, 0.85);
+      display: none; width: 100%; padding: 7px 11px; background: rgba(15, 23, 42, 0.9);
       border: 1px solid #64748b; color: #fff; border-radius: 5px; outline: none; font-size: 13px;
     }
 
@@ -66,30 +66,30 @@
     .bar-group { display: flex; gap: 2px; font-size: 16px; filter: drop-shadow(1px 1px 2px #000); }
     
     #hotbar {
-      display: flex; gap: 5px; background: rgba(15, 23, 42, 0.75);
-      padding: 6px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.2);
-      backdrop-filter: blur(8px); box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+      display: flex; gap: 5px; background: rgba(15, 23, 42, 0.8);
+      padding: 6px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.25);
+      backdrop-filter: blur(8px); box-shadow: 0 8px 25px rgba(0,0,0,0.6);
     }
     .slot {
-      width: 50px; height: 50px; background: rgba(255,255,255,0.07);
-      border: 2px solid rgba(255,255,255,0.2); border-radius: 6px; position: relative;
+      width: 50px; height: 50px; background: rgba(255,255,255,0.08);
+      border: 2px solid rgba(255,255,255,0.22); border-radius: 6px; position: relative;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       color: #fff; font-size: 11px; text-align: center; transition: transform 0.1s;
     }
-    .slot.active { border-color: #fff; background: rgba(255,255,255,0.25); transform: scale(1.07); box-shadow: 0 0 10px rgba(255,255,255,0.3); }
+    .slot.active { border-color: #fff; background: rgba(255,255,255,0.28); transform: scale(1.07); box-shadow: 0 0 12px rgba(255,255,255,0.4); }
     .slot-key { position: absolute; top: 2px; left: 4px; font-size: 10px; color: #cbd5e1; }
     .slot-count { position: absolute; bottom: 2px; right: 4px; font-size: 11px; font-weight: bold; text-shadow: 1px 1px 1px #000; }
-    .slot-icon { width: 24px; height: 24px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.4); box-shadow: inset 0 0 4px rgba(255,255,255,0.25); }
+    .slot-icon { width: 24px; height: 24px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.5); box-shadow: inset 0 0 4px rgba(255,255,255,0.3); }
 
     /* Crafting Modal (E) */
     #crafting-modal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
       z-index: 20; align-items: center; justify-content: center; pointer-events: auto;
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(5px);
     }
     #crafting-panel {
       background: #1e293b; border: 2px solid #475569; border-radius: 12px;
-      padding: 22px; width: 440px; color: #fff; box-shadow: 0 15px 35px rgba(0,0,0,0.85);
+      padding: 22px; width: 440px; color: #fff; box-shadow: 0 15px 35px rgba(0,0,0,0.9);
     }
     #crafting-panel h2 { margin-bottom: 14px; font-size: 18px; color: #4ade80; }
     .recipe {
@@ -107,19 +107,19 @@
 
     /* Damage Flash */
     #damage-flash {
-      position: fixed; inset: 0; background: rgba(220, 38, 38, 0.38);
+      position: fixed; inset: 0; background: rgba(220, 38, 38, 0.4);
       pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 15;
     }
 
     /* Login Screen */
     #login-screen {
-      position: fixed; inset: 0; background: radial-gradient(circle at center, #1e293b, #090d16);
+      position: fixed; inset: 0; background: radial-gradient(circle at center, #1e293b, #070b14);
       display: flex; align-items: center; justify-content: center; z-index: 50;
     }
     #login-card {
-      background: rgba(30, 41, 59, 0.85); border: 1px solid #475569; padding: 32px;
+      background: rgba(30, 41, 59, 0.9); border: 1px solid #475569; padding: 32px;
       border-radius: 14px; width: 350px; text-align: center; color: #fff;
-      box-shadow: 0 20px 45px rgba(0,0,0,0.65); backdrop-filter: blur(10px);
+      box-shadow: 0 20px 45px rgba(0,0,0,0.7); backdrop-filter: blur(10px);
     }
     #login-card h1 { font-size: 26px; margin-bottom: 6px; color: #4ade80; letter-spacing: 1px; }
     #login-card p { font-size: 13px; color: #94a3b8; margin-bottom: 20px; }
@@ -148,7 +148,7 @@
   <div id="login-screen">
     <div id="login-card">
       <h1>MINECRAFT 3D</h1>
-      <p>HD Grafika • Bezgalīga pasaule • Craftings • PvP</p>
+      <p>HD Ēnotā Grafika • Bezgalīga Pasaule • PvP</p>
       <input type="text" id="nickname-input" placeholder="Ievadi savu segvārdu..." maxlength="16" />
       <div id="color-picker-row">
         <div class="color-opt selected" data-color="#3b82f6" style="background:#3b82f6"></div>
@@ -266,7 +266,7 @@
     }
 
     // ==========================================
-    // 3. HIGH-DETAIL PROCEDURAL PIXEL TEXTURES
+    // 3. HD PROCEDURAL TEXTURES & MATERIALS
     // ==========================================
     function createDetailedTexture(type) {
       const canvas = document.createElement('canvas');
@@ -280,41 +280,41 @@
         for (let x = 0; x < 16; x++) {
           let color = '#888';
           if (type === 'grass_top') {
-            const g = rand(155, 205);
-            color = `rgb(${rand(55, 85)}, ${g}, ${rand(45, 70)})`;
+            const g = rand(155, 215);
+            color = `rgb(${rand(45, 75)}, ${g}, ${rand(35, 65)})`;
           } else if (type === 'grass_side') {
-            if (y < 3 || (y === 3 && Math.random() > 0.45)) {
-              const g = rand(155, 200);
-              color = `rgb(${rand(55, 85)}, ${g}, ${rand(45, 70)})`;
+            if (y < 3 || (y === 3 && Math.random() > 0.4)) {
+              const g = rand(155, 210);
+              color = `rgb(${rand(45, 75)}, ${g}, ${rand(35, 65)})`;
             } else {
-              const r = rand(105, 138);
+              const r = rand(100, 138);
               color = `rgb(${r}, ${Math.floor(r * 0.62)}, ${Math.floor(r * 0.35)})`;
             }
           } else if (type === 'dirt') {
-            const r = rand(105, 140);
+            const r = rand(100, 142);
             color = `rgb(${r}, ${Math.floor(r * 0.62)}, ${Math.floor(r * 0.35)})`;
           } else if (type === 'stone') {
-            const v = rand(105, 148);
+            const v = rand(100, 150);
             color = `rgb(${v}, ${v}, ${v + 4})`;
           } else if (type === 'wood') {
-            const stripe = (x % 3 === 0) ? -18 : 0;
-            const r = rand(95, 120) + stripe;
-            color = `rgb(${r}, ${Math.floor(r * 0.6)}, ${Math.floor(r * 0.28)})`;
+            const stripe = (x % 3 === 0) ? -20 : 0;
+            const r = rand(90, 118) + stripe;
+            color = `rgb(${r}, ${Math.floor(r * 0.58)}, ${Math.floor(r * 0.25)})`;
           } else if (type === 'planks') {
-            const plankRow = (y % 4 === 0) ? -25 : 0;
-            const r = rand(165, 195) + plankRow;
-            color = `rgb(${r}, ${Math.floor(r * 0.68)}, ${Math.floor(r * 0.32)})`;
+            const plankRow = (y % 4 === 0) ? -28 : 0;
+            const r = rand(160, 198) + plankRow;
+            color = `rgb(${r}, ${Math.floor(r * 0.66)}, ${Math.floor(r * 0.3)})`;
           } else if (type === 'leaves') {
-            const g = rand(115, 165);
-            color = `rgb(${rand(25, 50)}, ${g}, ${rand(30, 55)})`;
+            const g = rand(110, 170);
+            color = `rgb(${rand(20, 45)}, ${g}, ${rand(25, 50)})`;
           } else if (type === 'sand') {
-            const v = rand(215, 240);
-            color = `rgb(${v}, ${v - 14}, ${v - 65})`;
+            const v = rand(210, 242);
+            color = `rgb(${v}, ${v - 12}, ${v - 60})`;
           } else if (type === 'glass') {
             if (x === 0 || x === 15 || y === 0 || y === 15 || (x + y === 6) || (x + y === 7)) {
-              color = 'rgba(224, 242, 254, 0.9)';
+              color = 'rgba(240, 249, 255, 0.95)';
             } else {
-              color = 'rgba(186, 230, 253, 0.25)';
+              color = 'rgba(186, 230, 253, 0.22)';
             }
           }
           ctx.fillStyle = color;
@@ -322,8 +322,7 @@
         }
       }
 
-      // Subtle bevel border for crisp voxel depth
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.14)';
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.16)';
       ctx.lineWidth = 2;
       ctx.strokeRect(0, 0, 64, 64);
 
@@ -356,7 +355,6 @@
       pickaxe: { name: 'Cērte',   isBlock: false, mineFast: true, color: '#facc15' }
     };
 
-    // Multi-material grass block (green top, grass-dirt sides, dirt bottom)
     const materials = {
       grass: [
         new THREE.MeshStandardMaterial({ map: texGrassSide, roughness: 0.85 }),
@@ -372,7 +370,7 @@
       wood:   new THREE.MeshStandardMaterial({ map: texWood,   roughness: 0.8 }),
       planks: new THREE.MeshStandardMaterial({ map: texPlanks, roughness: 0.75 }),
       leaves: new THREE.MeshStandardMaterial({ map: texLeaves, roughness: 0.85 }),
-      glass:  new THREE.MeshStandardMaterial({ map: texGlass,  transparent: true, opacity: 0.75, roughness: 0.15 })
+      glass:  new THREE.MeshStandardMaterial({ map: texGlass,  transparent: true, opacity: 0.75, roughness: 0.1 })
     };
 
     // ==========================================
@@ -511,13 +509,13 @@
     }
 
     // ==========================================
-    // 6. THREE.JS SCENE, LIGHTING, SHADOWS & DAY/NIGHT
+    // 6. THREE.JS SCENE, LIGHTING, SHADOWS & HD ATMOSPHERE
     // ==========================================
     const scene = new THREE.Scene();
     const skyColorDay = new THREE.Color(0x7dd3fc);
-    const skyColorNight = new THREE.Color(0x090d16);
+    const skyColorNight = new THREE.Color(0x070b14);
     scene.background = skyColorDay.clone();
-    scene.fog = new THREE.FogExp2(0x7dd3fc, 0.017);
+    scene.fog = new THREE.FogExp2(0x7dd3fc, 0.016);
 
     const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 120);
     camera.rotation.order = 'YXZ';
@@ -529,16 +527,16 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.65);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.7);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.0);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 1024;
     sunLight.shadow.mapSize.height = 1024;
     sunLight.shadow.camera.near = 1;
-    sunLight.shadow.camera.far = 110;
-    const d = 32;
+    sunLight.shadow.camera.far = 120;
+    const d = 35;
     sunLight.shadow.camera.left = -d;
     sunLight.shadow.camera.right = d;
     sunLight.shadow.camera.top = d;
@@ -546,14 +544,13 @@
     scene.add(sunLight);
     scene.add(sunLight.target);
 
-    // Visual Sun & Moon Spheres
     const sunMesh = new THREE.Mesh(
       new THREE.BoxGeometry(6, 6, 6),
       new THREE.MeshBasicMaterial({ color: 0xfef08a })
     );
     scene.add(sunMesh);
 
-    // First-person 3D Hand / Held Item
+    // First person hand
     const handGroup = new THREE.Group();
     handGroup.position.set(0.38, -0.32, -0.55);
     camera.add(handGroup);
@@ -563,7 +560,6 @@
       while (handGroup.children.length > 0) handGroup.remove(handGroup.children[0]);
       const slot = hotbar[selectedSlot];
       if (!slot) {
-        // Empty arm
         const arm = new THREE.Mesh(
           new THREE.BoxGeometry(0.14, 0.14, 0.45),
           new THREE.MeshStandardMaterial({ color: 0xfdba74 })
@@ -587,7 +583,6 @@
       }
     }
 
-    // Block Selection Wireframe
     const highlightBox = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(1.012, 1.012, 1.012)),
       new THREE.LineBasicMaterial({ color: 0x000000 })
@@ -595,7 +590,6 @@
     highlightBox.visible = false;
     scene.add(highlightBox);
 
-    // Breaking Particles
     const particles = [];
     function spawnBreakParticles(x, y, z, colorHex) {
       const geo = new THREE.BoxGeometry(0.14, 0.14, 0.14);
@@ -629,7 +623,8 @@
     function createBlockMesh(x, y, z, type, parentGroup) {
       const key = `${x},${y},${z}`;
       if (worldBlocks.has(key)) return;
-      const mesh = new THREE.Mesh(boxGeo, materials[type]);
+      const mat = Array.isArray(materials[type]) ? materials[type] : materials[type];
+      const mesh = new THREE.Mesh(boxGeo, mat);
       mesh.position.set(x + 0.5, y + 0.5, z + 0.5);
       mesh.castShadow = (type !== 'glass');
       mesh.receiveShadow = true;
@@ -681,7 +676,6 @@
             createBlockMesh(x, y, z, type, group);
           }
 
-          // Trees on grass
           const treeHash = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
           if (height > 4 && treeHash < 0.015 && dx > 1 && dx < CHUNK_SIZE - 2 && dz > 1 && dz < CHUNK_SIZE - 2) {
             for (let ty = 1; ty <= 4; ty++) {
@@ -740,7 +734,6 @@
       }
       unloadFarChunks(pcx, pcz);
 
-      // Smooth Day/Night Cycle
       dayTime = (dayTime + dt * 0.008) % 1;
       const angle = dayTime * Math.PI * 2;
       const sunY = Math.sin(angle);
@@ -753,8 +746,8 @@
       sunMesh.position.set(playerPos.x + sunX * 75, playerPos.y + sunY * 75, playerPos.z + 25);
 
       const daylight = Math.max(0.15, Math.min(1, (sunY + 0.3) * 1.2));
-      sunLight.intensity = daylight * 0.95;
-      hemiLight.intensity = 0.25 + daylight * 0.45;
+      sunLight.intensity = daylight * 1.0;
+      hemiLight.intensity = 0.3 + daylight * 0.45;
 
       const currentSky = skyColorNight.clone().lerp(skyColorDay, Math.max(0, sunY));
       scene.background.copy(currentSky);
@@ -765,7 +758,7 @@
     }
 
     // ==========================================
-    // 8. PLAYER PHYSICS & FIXED W/A/S/D MOVEMENT
+    // 8. PLAYER PHYSICS & W/A/S/D MOVEMENT
     // ==========================================
     const playerPos = new THREE.Vector3(0.5, 18, 0.5);
     const velocity = new THREE.Vector3(0, 0, 0);
@@ -803,7 +796,6 @@
       const sprinting = keys['ShiftLeft'] && !isChatOpen && !isCraftingOpen;
       const speed = sprinting ? 8.2 : 5.2;
 
-      // Dynamic sprint FOV
       const targetFov = sprinting ? 84 : 75;
       camera.fov += (targetFov - camera.fov) * 0.15;
       camera.updateProjectionMatrix();
@@ -867,7 +859,6 @@
       camera.rotation.y = yaw;
       camera.rotation.x = pitch;
 
-      // Animate 3D hand swing
       if (handSwing > 0) {
         handSwing = Math.max(0, handSwing - dt * 5);
         handGroup.rotation.x = -Math.sin(handSwing * Math.PI) * 0.9;
@@ -902,7 +893,7 @@
       const canvas = document.createElement('canvas');
       canvas.width = 256; canvas.height = 64;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = 'rgba(15,23,42,0.65)';
+      ctx.fillStyle = 'rgba(15,23,42,0.7)';
       ctx.fillRect(16, 12, 224, 40);
       ctx.font = 'bold 26px sans-serif';
       ctx.fillStyle = '#ffffff';
@@ -1226,7 +1217,6 @@
         updatePhysics(dt);
         updateChunksAndSky(dt);
 
-        // Update block selection outline
         raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
         const blockMeshes = Array.from(worldBlocks.values()).map(v => v.mesh);
         const hits = raycaster.intersectObjects(blockMeshes, false);
@@ -1238,7 +1228,6 @@
           highlightBox.visible = false;
         }
 
-        // Update break particles
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.userData.vel.y -= 15 * dt;
@@ -1250,7 +1239,6 @@
           }
         }
 
-        // Smooth interpolation for remote players
         for (const rp of Object.values(remotePlayers)) {
           rp.mesh.position.lerp(rp.targetPos, 0.2);
           rp.mesh.rotation.y = rp.targetYaw;
