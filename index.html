@@ -44,10 +44,8 @@ canvas{display:block;touch-action:none}
 #pad{position:absolute;right:12px;bottom:96px;display:none;gap:8px;pointer-events:auto}
 #pad button{width:62px;height:62px;border-radius:50%;border:1px solid #ffffff30;background:#0009;color:#fff;font:700 12px "Trebuchet MS";cursor:pointer}
 #pad button:active{background:#fff3}
-#err{position:fixed;left:8px;bottom:8px;right:8px;z-index:99;display:none;padding:10px;border-radius:8px;background:#3a0d0d;color:#ffd9d9;font:12px monospace;white-space:pre-wrap;max-height:40vh;overflow:auto}
 @media (pointer:coarse){#pad{display:flex}#hint{font-size:11px}}
 </style></head><body>
-<div id="err"></div>
 <div id="start"><div id="card" class="g"><h1>VOXELCRAFT</h1><p>Shared persistent world · online</p>
 <input id="nm" maxlength="14" placeholder="Username"><div id="sw"></div>
 <button id="go">Join World</button>
@@ -63,19 +61,12 @@ canvas{display:block;touch-action:none}
 <script type="module">
 import * as THREE from 'three';
 
-/* ============ ERROR SURFACE ============ */
-const showErr=t=>{const e=document.getElementById('err');e.style.display='block';e.textContent+=(e.textContent?'\n':'')+t;console.error(t)};
-addEventListener('error',e=>showErr('ERROR: '+(e.message||e.type)+' @'+(e.filename||'')+':'+e.lineno));
-addEventListener('unhandledrejection',e=>showErr('PROMISE: '+((e.reason&&e.reason.message)||e.reason)));
-
 /* ============ CONFIG ============ */
 const DB_URL='https://viss-d2f83-default-rtdb.europe-west1.firebasedatabase.app/';
 const W=96,H=48,CS=16,NC=W/CS,N=12,DAY=360;
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&','<':'<','>':'>','"':'"'}[c]));
 const TOUCH=matchMedia('(pointer:coarse)').matches;
-let booted=false;
-$('go').addEventListener('click',()=>{if(!booted)showErr('Engine did not finish loading — see the errors above.')});
 
 /* ============ BLOCK TABLE (bl=blended pass) ============ */
 const B=[null,
@@ -108,9 +99,7 @@ mat.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADept
 const glassMat=new THREE.MeshLambertMaterial({map:tex,vertexColors:true,transparent:true,depthWrite:false,alphaTest:.02,side:THREE.DoubleSide});
 
 /* ============ RENDERER / SCENE ============ */
-let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}
-catch(e){showErr('WebGL unavailable: '+e.message);throw e}
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);const canvas=renderer.domElement;
@@ -198,6 +187,7 @@ const dirty=(x,z)=>{const cx=Math.floor(x/CS),cz=Math.floor(z/CS);if(cx>=0&&cz>=
 function setBlock(x,y,z,id){if(!inb(x,y,z)||blocks[idx(x,y,z)]===id)return false;blocks[idx(x,y,z)]=id;dirty(x,z);
   if(x%CS==0)dirty(x-1,z);if(x%CS==CS-1)dirty(x+1,z);if(z%CS==0)dirty(x,z-1);if(z%CS==CS-1)dirty(x,z+1);return true}
 
+/* spawn + deferred chunk build: near chunks now, the rest via the dirty pump */
 const spawnY=(()=>{let y=H-1;while(y>0&&!get(W/2,y,W/2))y--;return y+1})();
 const spawn={x:W/2+.5,y:spawnY,z:W/2+.5};
 const scx=Math.floor(spawn.x/CS),scz=Math.floor(spawn.z/CS);
@@ -216,7 +206,7 @@ function move(ax,d){ if(!d)return;
 function hurt(n){if(n<=0)return;P.hp-=n;$('dmg').style.opacity=1;setTimeout(()=>$('dmg').style.opacity=0,120)}
 
 /* ============ INPUT ============ */
-const keys={};let locked=false,playing=false,chatOpen=false,sel=0,mining=false,sprintT=false,lastW=0,noLock=false,drag=false;
+const keys={};let locked=false,playing=false,chatOpen=false,sel=0,mining=false,sprintT=false,lastW=0;
 const tv={x:0,y:0};let touchOn=false;
 const slots=[1,2,3,4,5,6,7,9,10].map(id=>({id,c:64}));
 function drawHot(){const h=$('hot');h.innerHTML='';slots.forEach((s,i)=>{const d=document.createElement('div');d.className='slot'+(i==sel?' on':'');
@@ -232,20 +222,18 @@ addEventListener('keydown',e=>{
   if(e.code=='KeyW'){const t=performance.now();if(t-lastW<300)sprintT=true;lastW=t}
   if(/^Digit[1-9]$/.test(e.code)){sel=+e.code[5]-1;drawHot()}});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code=='KeyW')sprintT=false;if(e.code=='Tab')$('tab').style.display='none'});
-addEventListener('mousemove',e=>{if(!locked&&!drag)return;P.yaw-=e.movementX*.0022;P.pitch=Math.max(-1.55,Math.min(1.55,P.pitch-e.movementY*.0022))});
+addEventListener('mousemove',e=>{if(!locked)return;P.yaw-=e.movementX*.0022;P.pitch=Math.max(-1.55,Math.min(1.55,P.pitch-e.movementY*.0022))});
 addEventListener('wheel',e=>{if(!locked)return;sel=(sel+(e.deltaY>0?1:8))%9;drawHot()},{passive:true});
 addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('pointerlockerror',()=>{noLock=true;$('pause').style.display='none';showErr('Pointer lock refused — drag the mouse to look.')});
-addEventListener('mousedown',e=>{if(!playing)return;
-  if(!locked&&!noLock&&!TOUCH){if(!chatOpen)canvas.requestPointerLock();return}
+addEventListener('mousedown',e=>{if(!playing)return;if(!locked){if(!chatOpen&&!TOUCH)canvas.requestPointerLock();return}
   if(e.button==0)mining=true;else if(e.button==2)place();else if(e.button==1){e.preventDefault();pick()}});
-addEventListener('mouseup',e=>{if(e.button==0)mining=false;drag=false});
-canvas.addEventListener('mousedown',()=>{if(playing&&!locked&&!chatOpen&&!TOUCH)drag=true});
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;$('pause').style.display=playing&&!locked&&!chatOpen&&!TOUCH&&!noLock?'flex':'none';if(!locked)mining=false});
+addEventListener('mouseup',e=>{if(e.button==0)mining=false});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;$('pause').style.display=playing&&!locked&&!chatOpen&&!TOUCH?'flex':'none';if(!locked)mining=false});
 $('pause').onclick=()=>canvas.requestPointerLock();
-function closeChat(){chatOpen=false;$('ci').value='';$('ci').style.display='none';$('ci').blur();if(!TOUCH&&!noLock)canvas.requestPointerLock()}
+function closeChat(){chatOpen=false;$('ci').value='';$('ci').style.display='none';$('ci').blur();if(!TOUCH)canvas.requestPointerLock()}
 function sendChat(){const m=$('ci').value.trim();if(m&&FB.db)try{FB.push(FB.ref(FB.db,'chat'),{n:myName,m,t:Date.now()}).catch(()=>{})}catch(e){}else if(m)logMsg(myName+': '+m);closeChat()}
 
+/* touch: left half = move, right half = look, tap = mine */
 let tMove=null,tLook=null,tDown=0;
 canvas.addEventListener('touchstart',e=>{if(!playing||chatOpen)return;touchOn=true;
   for(const t of e.changedTouches){
@@ -386,46 +374,45 @@ function tick(dt,now){
   if(!playing){const a=now/9000;cam.position.set(W/2+Math.cos(a)*50,34,W/2+Math.sin(a)*50);cam.lookAt(W/2,12,W/2);cam.fov=60;cam.updateProjectionMatrix();return}
   const kf=(keys.KeyW?1:0)-(keys.KeyS?1:0),ks=(keys.KeyD?1:0)-(keys.KeyA?1:0);
   const f=Math.max(-1,Math.min(1,kf-tv.y)),s=Math.max(-1,Math.min(1,ks+tv.x));
-  const on=locked||touchOn||noLock,moving=!!(f||s)&&on;
+  const on=locked||touchOn,moving=!!(f||s)&&on;
   const sprint=moving&&f>.3&&(keys.ShiftLeft||keys.ShiftRight||sprintT);
-  if(on){const sn=Math.sin(P.yaw),cs=Math.cos(P.yaw);let wx=-sn*f+cs*s,wz=-cs*f-sn*s;const l=Math.hypot(wx,wz)||1;wx/=Math.max(1,l);wz/=Math.max(1,l);
-    const sp=(sprint?7.2:4.3)*Math.min(1,Math.hypot(f,s)||1),k=Math.min(1,dt*(P.ground?12:3.5));P.vx+=(wx*sp-P.vx)*k;P.vz+=(wz*sp-P.vz)*k;
-    if(keys.Space&&P.ground){P.vy=8.2;P.ground=false}}
-  else{P.vx*=.8;P.vz*=.8}
-  P.vy=Math.max(-50,P.vy-25*dt);const wasGround=P.ground;stepOK=wasGround;P.ground=false;
-  move('x',P.vx*dt);move('z',P.vz*dt);P.ground=false;move('y',P.vy*dt);
-  if(P.ground&&!wasGround&&P.vy===0)puff(0);
-  if(sprint&&P.ground&&(dustT-=dt)<0){dustT=.12;emit(P.x,P.y+.05,P.z,0xcfc8b8,1,1)}
-  if(P.y<-15||P.hp<=0){logMsg('You died','#f88');Object.assign(P,spawn,{vx:0,vy:0,vz:0,hp:20})}
-  P.hp=Math.min(20,P.hp+dt*.5);
-  camStep+=(0-camStep)*Math.min(1,dt*10);
-  cam.position.set(P.x,P.y+1.62+camStep,P.z);cam.rotation.set(P.pitch,P.yaw,0);
-  const tf=75+(sprint?11:0);if(Math.abs(cam.fov-tf)>.05){cam.fov+=(tf-cam.fov)*Math.min(1,dt*9);cam.updateProjectionMatrix()}
-  const dir=new THREE.Vector3(0,0,-1).applyEuler(cam.rotation);target=cast(cam.position,dir);
-  outline.visible=!!target;if(target){outline.position.set(target.x+.5,target.y+.5,target.z+.5);const p=.5+.5*Math.sin(now/180);outline.material.color.setHSL(.55+.08*p,1,.55+.25*p);outline.material.opacity=.7+.3*p;outline.scale.setScalar(1+.012*p)}
-  const isM=mine(dt);$('cross').classList.toggle('m',isM);
-  updParticles(dt);updPeers(dt);
-  if((netT-=dt)<0){netT=.1;netTick(moving&&P.ground)}
-  fpsN++;fpsT+=dt;if(fpsT>=.5){fps=Math.round(fpsN/fpsT);fpsN=0;fpsT=0}
-  if((uiT-=dt)<0){uiT=.4;const h=((worldT%DAY)/DAY*24+6)%24;
-    $('inf').innerHTML=`${fps} FPS · ${FB.db?ping+' ms':'offline'}<br>XYZ ${P.x.toFixed(1)} ${P.y.toFixed(1)} ${P.z.toFixed(1)}<br>${sa>0?'Day':'Night'} ${String(Math.floor(h)).padStart(2,'0')}:00 · Block: ${B[slots[sel].id].n}`;
-    $('hp').style.width=P.hp/20*100+'%';renderLB();if($('tab').style.display=='block')renderTab()}
+  if(on){
+    const sn=Math.sin(P.yaw), cs=Math.cos(P.yaw);
+    const spd=sprint?6.8:4.3;
+    let vx=(s*cs-f*sn)*spd, vz=(s*sn+f*cs)*spd;
+    if(keys.Space&&P.ground){P.vy=7.2;P.ground=false;puff(1)}
+    P.vy-=26*dt;
+    P.vx=P.vx*(1-dt*8)+vx*(dt*8);
+    P.vz=P.vz*(1-dt*8)+vz*(dt*8);
+    stepOK=true;
+    P.x+=P.vx*dt;move('x',P.vx*dt);
+    P.z+=P.vz*dt;move('z',P.vz*dt);
+    stepOK=false;
+    P.y+=P.vy*dt;move('y',P.vy*dt);
+    if(P.y<-5){P.x=spawn.x;P.y=spawn.y;P.z=spawn.z;P.vy=0;hurt(5)}
+  }
+  cam.position.set(P.x,P.y+1.6,P.z);
+  cam.rotation.y=P.yaw;cam.rotation.x=P.pitch;
+  netTick(moving);
+  const ray=cast(cam.position,new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion),5);
+  if(ray){target=ray;outline.position.set(ray.x+.5,ray.y+.5,ray.z+.5);outline.visible=true}
+  else{target=null;outline.visible=false;prog=0;crack.visible=false;tkey=''}
+  mine(dt);
+  updParticles(dt);
+  updPeers(dt);
+  const inf=$('inf');
+  const blk=get(Math.floor(P.x),Math.floor(P.y),Math.floor(P.z));
+  inf.innerHTML=`${Math.round(1/dt)} FPS · ${Math.round(P.vx*10)/10} ms<br>XYZ ${P.x.toFixed(1)} ${P.y.toFixed(1)} ${P.z.toFixed(1)}<br>Day ${(worldT%DAY).toFixed(0)} · Block: ${B[blk]?B[blk].n:'Air'}`;
+  netT+=dt;if(netT>.25){netT=0;renderLB()}
 }
 requestAnimationFrame(frame);
 
-/* ============ START ============ */
-const cols=['#4aa3ff','#ff5d5d','#7ed957','#ffd34a','#c77dff','#ff9a3c'];
-cols.forEach((c,i)=>{const d=document.createElement('i');d.style.background=c;if(!i)d.className='on';d.onclick=()=>{myColor=c;[...$('sw').children].forEach(x=>x.className='');d.className='on'};$('sw').appendChild(d)});
-try{$('nm').value=localStorage.vcName||''}catch(e){}
-$('go').addEventListener('click',()=>{
-  myName=($('nm').value.trim()||'Player'+Math.floor(Math.random()*900+100)).slice(0,14);
-  try{localStorage.vcName=myName}catch(e){}
+$('go').onclick=()=>{
+  const n=$('nm').value.trim();if(n)myName=n;
   $('start').style.display='none';$('hud').style.display='block';playing=true;
-  players[myId]={name:myName,color:myColor,score:0};
-  logMsg('Welcome, '+myName+'!','#9be37a');
+  if(!TOUCH)canvas.requestPointerLock();
   connect();
-  if(TOUCH)touchOn=true;else{try{canvas.requestPointerLock()}catch(e){noLock=true}}
-  booted=true;
-});
-$('nm').addEventListener('keydown',e=>{if(e.code=='Enter')$('go').click()});
-</script></body></html>
+};
+</script>
+</body>
+</html>
